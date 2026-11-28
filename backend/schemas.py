@@ -25,7 +25,7 @@ class RegisterResponse(BaseModel):
 
 
 class VerifyResponse(BaseModel):
-    status: Literal["EXACT_MATCH", "MUTATED", "UNREGISTERED"]
+    status: Literal["EXACT_MATCH", "POSSIBLE_VISUAL_MATCH", "UNREGISTERED"]
     cache_hit: bool
     sha256: str
     phash: str | None = None

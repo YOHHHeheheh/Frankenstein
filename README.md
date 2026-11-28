@@ -46,8 +46,10 @@ FastAPI backend for **The Frankenstein Ledger – Provenance & Deepfake Registry
   - Reads uploaded bytes strictly in RAM.
   - Checks MongoDB `sha256` cache first (`EXACT_MATCH` in `<100ms`, AI skipped).
   - Falls back to `blockchain.verify_hash(sha256)` for uncached on-chain exact matches.
-  - Computes pHash and runs bitwise Hamming distance checks (`<= PHASH_HAMMING_THRESHOLD`) against MongoDB and `blockchain.get_all_registered_records()` to flag `MUTATED` copies.
-  - Returns `UNREGISTERED` with local AI inspection cues if no cryptographic or perceptual match exists.
+  - Computes pHash and runs bitwise Hamming distance checks (`<= PHASH_HAMMING_THRESHOLD`, default 10) against MongoDB and `blockchain.get_all_registered_records()`; a candidate is reported as `POSSIBLE_VISUAL_MATCH`, not as proof of manipulation or derivation.
+  - Returns `UNREGISTERED` if no exact or visually similar registry candidate exists. `UNREGISTERED` does not imply authenticity or fakery.
+
+Verification statuses are `EXACT_MATCH` (SHA-256 identity), `POSSIBLE_VISUAL_MATCH` (pHash similarity candidate only), and `UNREGISTERED` (no registry match). AI observations are supplementary and never override the provenance status.
 
 ## Person 3 (`ai_check.py`) Contract
 

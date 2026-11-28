@@ -55,6 +55,8 @@ class FakeSession:
 def _use_session(monkeypatch, response):
     session = FakeSession(response)
     monkeypatch.setattr(ai_check.requests, "Session", lambda: session)
+    # Keep HTTP/schema tests independent from Pillow preprocessing.
+    monkeypatch.setattr(ai_check, "_prepare_ollama_image", lambda image_bytes: image_bytes)
     return session
 
 
@@ -277,6 +279,7 @@ def test_ollama_schema_is_validated_and_model_notes_do_not_score(monkeypatch):
     assert request_args[0] == "http://127.0.0.1:11434/api/chat"
     assert payload["model"] == "qwen3.5:2b"
     assert payload["think"] is False
+    assert payload["keep_alive"] == "30m"
     assert "think" not in payload["options"]
     assert payload["format"] == {
         "type": "object",
@@ -292,7 +295,7 @@ def test_ollama_schema_is_validated_and_model_notes_do_not_score(monkeypatch):
     assert "empty observations array" in prompt
     assert '"limitations":"Visual cues alone cannot establish authenticity."' in prompt
     assert payload["messages"][0]["images"] == [base64.b64encode(b"image").decode("ascii")]
-    assert request_kwargs["timeout"] == (3.0, 75.0)
+    assert request_kwargs["timeout"] == (3.0, 40.0)
 
     invalid_schema_envelope = json.dumps({"message": {"content": malformed_model_json}}).encode()
     _use_session(monkeypatch, FakeResponse(body=invalid_schema_envelope))
@@ -374,7 +377,57 @@ def test_empty_content_does_not_fall_back_to_thinking(monkeypatch):
 def test_ollama_timeout_defaults_preserve_overall_deadline():
     assert ai_check._OLLAMA_CONNECT_TIMEOUT == 3.0
     assert ai_check._OLLAMA_READ_TIMEOUT == 75.0
-    assert ai_check._OLLAMA_TIMEOUT == 90.0
+    assert ai_check._OLLAMA_TIMEOUT == 40.0
+
+
+def test_ollama_image_is_normalized_to_bounded_rgb_jpeg(monkeypatch):
+    from io import BytesIO
+
+    source = BytesIO()
+    Image.new("RGBA", (1600, 800), color=(20, 40, 60, 120)).save(source, format="PNG")
+    original_normalizer = ai_check._prepare_ollama_image
+    monkeypatch.setattr(ai_check, "_prepare_ollama_image", original_normalizer)
+    valid_content = json.dumps({"observations": [], "limitations": "Visual review only."})
+    envelope = json.dumps({"message": {"content": valid_content}}).encode()
+    session = _use_session(monkeypatch, FakeResponse(body=envelope))
+    monkeypatch.setattr(ai_check, "_prepare_ollama_image", original_normalizer)
+
+    result = ai_check._visual_analysis(source.getvalue())
+
+    assert result["status"] == "complete"
+    encoded = session.calls[0][1]["json"]["messages"][0]["images"][0]
+    normalized_bytes = base64.b64decode(encoded)
+    with Image.open(BytesIO(normalized_bytes)) as normalized:
+        assert normalized.format == "JPEG"
+        assert normalized.mode == "RGB"
+        assert normalized.size == (1024, 512)
+
+
+def test_temp_image_is_removed_after_analysis(monkeypatch):
+    written_paths = []
+    write_temp_image = ai_check._write_temp_image
+
+    def record_temp_image(file_bytes, image_format):
+        path = write_temp_image(file_bytes, image_format)
+        written_paths.append(path)
+        return path
+
+    monkeypatch.setattr(ai_check, "_write_temp_image", record_temp_image)
+    monkeypatch.setattr(ai_check, "_extract_metadata", lambda path: {
+        "status": "complete", "editing_software_indicators": [],
+    })
+    monkeypatch.setattr(ai_check, "_extract_ocr", lambda path: {
+        "status": "complete", "text": "", "characters_detected": 0,
+    })
+    monkeypatch.setattr(ai_check, "_visual_analysis", lambda image: {
+        "status": "complete", "observations": [], "limitations": "Mocked.",
+    })
+
+    report = ai_check.analyze_file(_jpeg_bytes())
+
+    assert report["status"] == "complete"
+    assert len(written_paths) == 1
+    assert not written_paths[0].exists()
 
 
 def test_ollama_total_deadline_stops_continuous_response(monkeypatch):

@@ -463,7 +463,7 @@ def create_app(
                 message="Exact SHA-256 verified on Polygon Amoy ledger and cached.",
             )
 
-        # ── 4. pHash Hamming distance check for mutated files ──────────────
+        # ── 4. pHash Hamming distance check for possible visual matches ───
         if fp.phash is not None:
             mongo_candidates = await run_in_threadpool(active_cache.get_phash_candidates)
             matched, distance = find_closest_phash(
@@ -498,8 +498,10 @@ def create_app(
                     distance, active_settings.phash_hash_size
                 )
                 elapsed_ms = round((time.perf_counter() - started) * 1000.0, 2)
+                # AI observations are supplementary; provenance status is
+                # determined by SHA-256 identity or the pHash candidate only.
                 response = VerifyResponse(
-                    status="MUTATED",
+                    status="POSSIBLE_VISUAL_MATCH",
                     cache_hit=False,
                     sha256=fp.sha256,
                     phash=fp.phash,
@@ -516,8 +518,9 @@ def create_app(
                     ai_check=ai_result,
                     blockchain=matched.get("blockchain", {}),
                     message=(
-                        f"Mutated copy detected! SHA-256 changed, but pHash matches "
-                        f"registered asset within Hamming distance {distance}."
+                        f"A visually similar registered image was found at pHash Hamming "
+                        f"distance {distance}. This indicates visual similarity only; "
+                        "derivation or manipulation has not been established."
                     ),
                 )
 

@@ -131,6 +131,7 @@ class FakeAICheck:
 
     def __init__(self) -> None:
         self.calls = 0
+        self.verdict = "CLEAN"
 
     def analyze_media(
         self,
@@ -140,7 +141,7 @@ class FakeAICheck:
     ) -> dict:
         self.calls += 1
         return {
-            "verdict": "CLEAN",
+            "verdict": self.verdict,
             "tamper_detected": False,
             "tamper_score": 0.04,
             "ocr_text": "",
@@ -244,6 +245,27 @@ def test_gateway_uses_unavailable_ai_fallback(monkeypatch) -> None:
     assert "ai_check_module_not_installed" in result["flags"]
 
 
+def test_gateway_converts_unexpected_ai_exception_to_safe_report() -> None:
+    class BrokenAI:
+        def analyze_file(self, file_bytes: bytes) -> dict:
+            raise RuntimeError("internal details must not escape")
+
+    gateway = IntegrationGateway(
+        enable_fallback=False,
+        blockchain_module=object(),
+        ai_module=BrokenAI(),
+    )
+
+    result = gateway.run_ai_check(b"image-bytes")
+
+    assert result["status"] == "unavailable"
+    assert result["risk_score"] is None
+    assert result["analysis"]["status"] == "unavailable"
+    assert result["findings"][0]["type"] == "unavailable_analysis"
+    assert "rely on cryptographic ledger verification" in result["message"]
+    assert "internal details" not in str(result)
+
+
 def test_health_and_sha256_index() -> None:
     client, _, _, _ = _build_test_client()
     with client:
@@ -293,7 +315,7 @@ def test_register_and_sub_100ms_cache_hit_skips_ai_and_chain() -> None:
         assert fake_ai.calls == 1
 
 
-def test_verify_exact_mutated_and_unregistered() -> None:
+def test_verify_exact_possible_visual_match_and_unregistered() -> None:
     client, _, _, fake_ai = _build_test_client()
     original = _make_png_bytes(mutate_corner=False)
     mutated = _make_png_bytes(mutate_corner=True)
@@ -324,18 +346,26 @@ def test_verify_exact_mutated_and_unregistered() -> None:
         assert exact_body["processing_time_ms"] < 100.0
         assert fake_ai.calls == 1
 
-        # 2. Mutated copy -> DIFFERENT sha256, close pHash -> MUTATED
+        # A pHash candidate indicates visual similarity only. Even a suspicious
+        # AI opinion must not change the cryptographic/provenance status.
+        fake_ai.verdict = "LIKELY_MANIPULATED"
         v_mut = client.post(
             "/verify",
             files={"file": ("mutated.png", mutated, "image/png")},
         )
         assert v_mut.status_code == 200
         mut_body = v_mut.json()
-        assert mut_body["status"] == "MUTATED"
+        assert mut_body["status"] == "POSSIBLE_VISUAL_MATCH"
         assert mut_body["matched_sha256"] == orig_sha
+        assert mut_body["matched_phash"] == reg.json()["phash"]
         assert mut_body["matched_issuer"] == "NewsroomA"
         assert mut_body["hamming_distance"] is not None
         assert mut_body["hamming_distance"] <= 10
+        assert mut_body["similarity_percent"] is not None
+        assert mut_body["ai_check"]["verdict"] == "LIKELY_MANIPULATED"
+        assert mut_body["blockchain"]["status"] == "SUCCESS"
+        assert "visual similarity only" in mut_body["message"].lower()
+        assert "manipulation has not been established" in mut_body["message"].lower()
         assert fake_ai.calls == 2
 
         # 3. Unregistered file -> UNREGISTERED
@@ -344,7 +374,9 @@ def test_verify_exact_mutated_and_unregistered() -> None:
             files={"file": ("unrelated.png", unrelated, "image/png")},
         )
         assert v_unreg.status_code == 200
-        assert v_unreg.json()["status"] == "UNREGISTERED"
+        unregistered_body = v_unreg.json()
+        assert unregistered_body["status"] == "UNREGISTERED"
+        assert unregistered_body["matched_sha256"] is None
 
 
 def test_verify_backfills_from_chain_when_cache_is_empty() -> None:

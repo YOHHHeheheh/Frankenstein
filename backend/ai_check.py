@@ -57,7 +57,7 @@ def _timeout(name: str, default: float) -> float:
 
 _EXIFTOOL_TIMEOUT = _timeout("FRANKENSTEIN_EXIFTOOL_TIMEOUT", 10.0)
 _TESSERACT_TIMEOUT = _timeout("FRANKENSTEIN_TESSERACT_TIMEOUT", 20.0)
-_OLLAMA_TIMEOUT = _timeout("FRANKENSTEIN_OLLAMA_TIMEOUT", 90.0)
+_OLLAMA_TIMEOUT = _timeout("FRANKENSTEIN_OLLAMA_TIMEOUT", 40.0)
 _OLLAMA_CONNECT_TIMEOUT = _timeout("FRANKENSTEIN_OLLAMA_CONNECT_TIMEOUT", 3.0)
 _OLLAMA_READ_TIMEOUT = _timeout("FRANKENSTEIN_OLLAMA_READ_TIMEOUT", 75.0)
 
@@ -361,6 +361,19 @@ def _ollama_is_local(url: str) -> bool:
         return False
 
 
+def _prepare_ollama_image(file_bytes: bytes) -> bytes:
+    """Normalize a validated image to bounded RGB JPEG bytes entirely in RAM."""
+    if Image is None:
+        raise RuntimeError("Pillow is unavailable.")
+
+    with Image.open(io.BytesIO(file_bytes)) as source:
+        image = source.convert("RGB")
+        image.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+        output = io.BytesIO()
+        image.save(output, format="JPEG", quality=90, optimize=True)
+        return output.getvalue()
+
+
 def _visual_analysis(file_bytes: bytes) -> dict[str, Any]:
     if requests is None:
         return _unavailable("Ollama", "The requests package is not installed.")
@@ -377,10 +390,16 @@ def _visual_analysis(file_bytes: bytes) -> dict[str, Any]:
         'Example: {"observations":["Short visual observation"],"limitations":"Visual cues alone '
         'cannot establish authenticity."}'
     )
-    encoded_image = base64.b64encode(file_bytes).decode("ascii")
+    try:
+        ollama_image = _prepare_ollama_image(file_bytes)
+    except Exception:
+        return _unavailable("Pillow", "Could not prepare the image for local visual analysis.")
+
+    encoded_image = base64.b64encode(ollama_image).decode("ascii")
     payload = {
         "model": _MODEL,
         "think": False,
+        "keep_alive": "30m",
         "stream": False,
         "format": {
             "type": "object",

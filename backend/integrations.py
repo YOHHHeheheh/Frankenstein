@@ -90,6 +90,34 @@ class IntegrationGateway:
             },
         }
 
+    @staticmethod
+    def _ai_unavailable_result(
+        reason: str,
+        flag: str = "ai_analysis_unavailable",
+    ) -> dict[str, Any]:
+        """Return a UI-safe result without exposing an internal exception."""
+        message = "Local AI analysis is unavailable; rely on cryptographic ledger verification."
+        return {
+            "mode": "fallback_stub",
+            "skipped_via_cache": False,
+            "status": "unavailable",
+            "verdict": "UNAVAILABLE",
+            "tamper_detected": False,
+            "tamper_score": None,
+            "risk_score": None,
+            "assessment": "inconclusive",
+            "findings": [{
+                "type": "unavailable_analysis",
+                "source": "IntegrationGateway",
+                "message": message,
+            }],
+            "analysis": {"status": "unavailable", "reason": reason},
+            "ocr_text": "",
+            "metadata": {},
+            "flags": [flag],
+            "message": message,
+        }
+
     # ── Person 1: blockchain.py ──────────────────────────────────────
     def register_on_chain(
         self,
@@ -168,17 +196,10 @@ class IntegrationGateway:
         if self._ai is None:
             if not self.enable_fallback:
                 raise RuntimeError(f"ai_check.py unavailable: {self._ai_error}")
-            return {
-                "mode": "fallback_stub",
-                "skipped_via_cache": False,
-                "verdict": "UNAVAILABLE",
-                "tamper_detected": False,
-                "tamper_score": None,
-                "ocr_text": "",
-                "metadata": {},
-                "flags": ["ai_check_module_not_installed"],
-                "message": "Person 3's AI module is unavailable; fallback stub used.",
-            }
+            return self._ai_unavailable_result(
+                "Person 3's AI module could not be loaded.",
+                "ai_check_module_not_installed",
+            )
 
         fn = None
         for candidate_name in (
@@ -214,32 +235,37 @@ class IntegrationGateway:
             "phash": phash,
         }
 
-        sig = inspect.signature(fn)
-        params = sig.parameters
-        if any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()):
-            raw_output = fn(
-                file_bytes=file_bytes,
-                filename=filename,
-                content_type=content_type,
-                sha256=sha256_hash,
-                phash=phash,
-            )
-        else:
-            kwargs = {
-                name: available_kwargs[name]
-                for name in params
-                if name in available_kwargs
-            }
-            if kwargs:
-                raw_output = fn(**kwargs)
+        try:
+            sig = inspect.signature(fn)
+            params = sig.parameters
+            if any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()):
+                raw_output = fn(
+                    file_bytes=file_bytes,
+                    filename=filename,
+                    content_type=content_type,
+                    sha256=sha256_hash,
+                    phash=phash,
+                )
             else:
-                raw_output = fn(file_bytes)
+                kwargs = {
+                    name: available_kwargs[name]
+                    for name in params
+                    if name in available_kwargs
+                }
+                if kwargs:
+                    raw_output = fn(**kwargs)
+                else:
+                    raw_output = fn(file_bytes)
 
-        if isinstance(raw_output, dict):
-            normalized = dict(raw_output)
-        else:
-            normalized = {"result": raw_output}
+            if isinstance(raw_output, dict):
+                normalized = dict(raw_output)
+            else:
+                normalized = {"result": raw_output}
 
-        normalized.setdefault("mode", "live")
-        normalized.setdefault("skipped_via_cache", False)
-        return normalized
+            normalized.setdefault("mode", "live")
+            normalized.setdefault("skipped_via_cache", False)
+            return normalized
+        except Exception:
+            return self._ai_unavailable_result(
+                "The local AI analysis failed unexpectedly."
+            )
