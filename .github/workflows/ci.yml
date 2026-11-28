@@ -23,6 +23,10 @@ jobs:
           cache: pip
       - run: pip install -r backend/requirements.txt
       - run: cd backend && pytest -v
+        env:
+          CONTRACT_ADDRESS: "0x0000000000000000000000000000000000000000"
+          POLYGON_AMOY_RPC: "https://rpc-amoy.polygon.technology"
+          MONGO_URI: mongodb://localhost:27017
 
   docker:
     needs: test
