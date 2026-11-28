@@ -1,0 +1,53 @@
+# Frankenstein Ledger — Backend & Caching (Person 2)
+
+FastAPI backend for **The Frankenstein Ledger – Provenance & Deepfake Registry**, integrated with Person 1's Polygon Amoy smart contract bridge (`blockchain.py`) and ready for Person 3's local AI checker (`ai_check.py`).
+
+## Architecture & Files
+
+| File | Purpose |
+| --- | --- |
+| `main.py` | FastAPI server exposing `/health`, `/register`, `/verify` with in-RAM `multipart/form-data` ingestion |
+| `hashing.py` | In-RAM SHA-256 (`hashlib`) + perceptual hash (`ImageHash` + Pillow/OpenCV) + bitwise Hamming distance |
+| `cache.py` | MongoDB cache (`pymongo`) with unique index on `sha256` (`idx_sha256_unique`) and `phash` index |
+| `integrations.py` | Merge bridge for Person 1 (`blockchain.py`) and Person 3 (`ai_check.py`) |
+| `schemas.py` | Pydantic response models |
+| `config.py` | Environment config loader (preloads `backend/.env` before `blockchain.py` initializes) |
+| `docker-compose.yml` | Local MongoDB 7 service |
+| `tests/test_api.py` | End-to-end API, pHash Hamming distance, and cache-hit latency tests |
+
+## Quick Start
+
+1. Start MongoDB (or point `MONGO_URI` in `backend/.env` to an existing MongoDB instance):
+   ```bash
+   docker compose up -d
+   ```
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Run the FastAPI server from `backend/`:
+   ```bash
+   uvicorn main:app --reload --port 8000
+   ```
+4. Run tests:
+   ```bash
+   pytest -v
+   ```
+
+## Endpoints
+
+- `GET /health` — Checks MongoDB connection, `sha256` unique index, Polygon Amoy RPC status (`blockchain.health_check()`), and `ai_check.py` load status.
+- `POST /register` (`multipart/form-data`: `file`, optional `issuer_name`)
+  - Reads uploaded bytes strictly in RAM.
+  - Checks MongoDB `sha256` cache first; repeat uploads skip AI and on-chain transactions and return in `<100ms`.
+  - On cache miss: computes SHA-256 + pHash, calls `ai_check`, calls `blockchain.register_hash(sha256, phash or "", issuer_name)`, and caches the result.
+- `POST /verify` (`multipart/form-data`: `file`)
+  - Reads uploaded bytes strictly in RAM.
+  - Checks MongoDB `sha256` cache first (`EXACT_MATCH` in `<100ms`, AI skipped).
+  - Falls back to `blockchain.verify_hash(sha256)` for uncached on-chain exact matches.
+  - Computes pHash and runs bitwise Hamming distance checks (`<= PHASH_HAMMING_THRESHOLD`) against MongoDB and `blockchain.get_all_registered_records()` to flag `MUTATED` copies.
+  - Returns `UNREGISTERED` with local AI inspection cues if no cryptographic or perceptual match exists.
+
+## Person 3 (`ai_check.py`) Contract
+
+Drop `ai_check.py` into `backend/` exposing any of `analyze_media`, `check_media`, `run_ai_check`, `verify_media`, `inspect_media`, or `analyze` accepting `(file_bytes, filename=..., content_type=...)` and returning a `dict`. `integrations.py` will automatically bind it on startup.
