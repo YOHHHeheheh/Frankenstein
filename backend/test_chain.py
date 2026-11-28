@@ -9,6 +9,12 @@ import pytest
 
 if not os.getenv("CONTRACT_ADDRESS"):
     pytest.skip("Chain config not set, skipping chain tests", allow_module_level=True)
+if not os.getenv("PRIVATE_KEY"):
+    pytest.skip("Blockchain credentials not set", allow_module_level=True)
+if not os.getenv("RPC_URL"):
+    pytest.skip("RPC URL credentials not set", allow_module_level=True)
+if not os.getenv("CACHE_TTL_SECONDS"):
+    pytest.skip("TTL Second credentials not set", allow_module_level=True)
 from blockchain import (
     get_all_registered_records,
     health_check,
