@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Any
 
 from pymongo import ASCENDING, MongoClient
@@ -25,12 +25,17 @@ class MediaCache:
         if collection is not None:
             self._client: MongoClient | None = None
             self._collection: Collection = collection
+            self._verification_cache: Collection = collection.database[
+                "verification_cache"
+            ]
         else:
             self._client = MongoClient(
                 mongo_uri,
                 serverSelectionTimeoutMS=server_selection_timeout_ms,
             )
-            self._collection = self._client[db_name][collection_name]
+            self._db = self._client[db_name]
+            self._collection = self._db[collection_name]
+            self._verification_cache = self._db["verification_cache"]
 
     @property
     def collection(self) -> Collection:
@@ -51,6 +56,11 @@ class MediaCache:
         self._collection.create_index(
             [("registered_at", ASCENDING)],
             name="idx_registered_at",
+        )
+        self._verification_cache.create_index(
+            [("expires_at", ASCENDING)],
+            expireAfterSeconds=0,
+            name="idx_verification_cache_ttl",
         )
 
     def has_sha256_index(self) -> bool:
@@ -92,6 +102,36 @@ class MediaCache:
             upsert=True,
         )
         return payload
+
+    def get_verification_result(self, sha256: str) -> dict[str, Any] | None:
+        """Return a valid, unexpired verification result."""
+        now = datetime.now(timezone.utc)
+
+        return self._verification_cache.find_one(
+            {
+                "sha256": sha256,
+                "expires_at": {"$gt": now},
+            },
+            {"_id": 0},
+        )
+
+
+    def set_verification_result(self, sha256: str, verdict: dict[str, Any], ttl_seconds: int) -> None:
+        """Store a temporary verification result."""
+        now = datetime.now(timezone.utc)
+        payload = {
+            "sha256": sha256,
+            "verdict": verdict,
+            "created_at": now,
+            "expires_at": now + timedelta(
+                seconds=ttl_seconds
+            ),
+        }   
+        self._verification_cache.update_one(
+            {"sha256": sha256},
+            {"$set": payload},
+            upsert=True,
+        )
 
     def get_phash_candidates(self, limit: int = 5000) -> list[dict[str, Any]]:
         """Return lightweight projections of cached records that carry a non-empty pHash."""

@@ -34,6 +34,7 @@ class Settings:
 
     default_issuer_name: str = os.getenv("DEFAULT_ISSUER_NAME", "FrankensteinUser")
     max_upload_mb: int = int(os.getenv("MAX_UPLOAD_MB", "50"))
+    cache_ttl_seconds: int = int(os.getenv("CACHE_TTL_SECONDS", "3600"))
     cors_origins: tuple[str, ...] = tuple(
         origin.strip()
         for origin in os.getenv("CORS_ORIGINS", "*").split(",")

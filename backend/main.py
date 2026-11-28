@@ -199,7 +199,34 @@ def create_app(
                 blockchain=cached.get("blockchain", {}),
                 message="Exact SHA-256 found in MongoDB cache; skipped AI & on-chain tx.",
             )
+        # ── 2.A Temporary verification cache lookup ─────────────────────────
 
+        cached_verdict = await run_in_threadpool(
+            active_cache.get_verification_result,
+            sha256,
+        )
+
+        if cached_verdict is not None:
+            elapsed_ms = round(
+                (time.perf_counter() - started) * 1000.0,
+                2,
+            )
+
+            verdict = dict(cached_verdict["verdict"])
+
+            # Update fields that belong to the current upload.
+            verdict.update(
+                {
+                    "filename": file.filename,
+                    "content_type": file.content_type,
+                    "size_bytes": len(file_bytes),
+                    "processing_time_ms": elapsed_ms,
+                    "cache_hit": True,
+                }
+            )
+            return VerifyResponse(**verdict)
+
+        
         # ── 2. Compute full in-RAM fingerprint (SHA-256 + pHash) ───────────
         fp = await run_in_threadpool(
             fingerprint_bytes,
@@ -348,8 +375,45 @@ def create_app(
                 blockchain=cached.get("blockchain", {}),
                 message="Exact SHA-256 match served from MongoDB cache (AI skipped).",
             )
+        async def save_verdict(response: VerifyResponse) -> VerifyResponse:
+            """Save a verification verdict with TTL expiration."""
+            await run_in_threadpool(
+                active_cache.set_verification_result,
+                sha256,
+                response.model_dump(),
+                active_settings.cache_ttl_seconds,
+            )
+            return response
 
-        # ── 2. Compute full in-RAM fingerprint (SHA-256 + pHash) ───────────
+        # ── 2.A Temporary verification cache lookup ─────────────────────────
+
+        cached_verdict = await run_in_threadpool(
+            active_cache.get_verification_result,
+            sha256,
+        )
+
+        if cached_verdict is not None:
+            elapsed_ms = round(
+                (time.perf_counter() - started) * 1000.0,
+                2,
+            )
+
+            verdict = dict(cached_verdict["verdict"])
+
+            # Update fields that belong to the current upload.
+            verdict.update(
+                {
+                    "filename": file.filename,
+                    "content_type": file.content_type,
+                    "size_bytes": len(file_bytes),
+                    "processing_time_ms": elapsed_ms,
+                    "cache_hit": True,
+                }
+            )
+
+            return VerifyResponse(**verdict)
+
+        # ── 2.B Compute full in-RAM fingerprint (SHA-256 + pHash) ───────────
         fp = await run_in_threadpool(
             fingerprint_bytes,
             file_bytes,
@@ -434,7 +498,7 @@ def create_app(
                     distance, active_settings.phash_hash_size
                 )
                 elapsed_ms = round((time.perf_counter() - started) * 1000.0, 2)
-                return VerifyResponse(
+                response = VerifyResponse(
                     status="MUTATED",
                     cache_hit=False,
                     sha256=fp.sha256,
@@ -457,6 +521,9 @@ def create_app(
                     ),
                 )
 
+                return await save_verdict(response)
+
+            
         # ── 5. Unregistered asset: run local AI inspection for cues ────────
         ai_result = await run_in_threadpool(
             active_gateway.run_ai_check,
@@ -467,7 +534,7 @@ def create_app(
             fp.phash,
         )
         elapsed_ms = round((time.perf_counter() - started) * 1000.0, 2)
-        return VerifyResponse(
+        response = VerifyResponse(
             status="UNREGISTERED",
             cache_hit=False,
             sha256=fp.sha256,
@@ -486,6 +553,7 @@ def create_app(
             blockchain=chain_verify,
             message="No matching SHA-256 or pHash found in cache or on-chain ledger.",
         )
+        return await save_verdict(response)
 
     return app
 
