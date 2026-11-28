@@ -12,8 +12,7 @@ from dotenv import load_dotenv
 # Ensure backend/.env is loaded before importing blockchain.py,
 # whose module-level initializer reads RPC_URL, CONTRACT_ADDRESS, PRIVATE_KEY.
 BACKEND_DIR = Path(__file__).resolve().parent
-load_dotenv(dotenv_path=BACKEND_DIR / ".env")
-load_dotenv(dotenv_path=BACKEND_DIR / "backend" / ".env")
+load_dotenv(Path(__file__).resolve().parent/".env")
 
 
 def _parse_bool(value: str | None, default: bool) -> bool:
