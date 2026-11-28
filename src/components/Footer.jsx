@@ -1,6 +1,6 @@
 import { REGISTRY_CONTRACT_FULL } from '../data/presets';
 
-export default function Footer({ onSwitchTab, onOpenTerminal }) {
+export default function Footer({ onSwitchTab }) {
   const scrollToTopVerifier = () => {
     onSwitchTab('verifier');
     setTimeout(() => {
@@ -20,7 +20,7 @@ export default function Footer({ onSwitchTab, onOpenTerminal }) {
           </p>
           <p>
             Registry Smart Contract:{' '}
-            <span className="font-mono text-[#00f0ff]">{REGISTRY_CONTRACT_FULL}</span>
+            <span className="font-mono text-[#7cff2b]">{REGISTRY_CONTRACT_FULL}</span>
           </p>
         </div>
 
@@ -30,14 +30,14 @@ export default function Footer({ onSwitchTab, onOpenTerminal }) {
             <button
               type="button"
               onClick={scrollToTopVerifier}
-              className="text-left hover:text-[#00f0ff] transition-colors cursor-pointer"
+              className="text-left hover:text-[#7cff2b] transition-colors cursor-pointer"
             >
               Public Verifier
             </button>
             <button
               type="button"
               onClick={scrollToTopVerifier}
-              className="text-left hover:text-[#00f0ff] transition-colors cursor-pointer"
+              className="text-left hover:text-[#7cff2b] transition-colors cursor-pointer"
             >
               Upload &amp; Check
             </button>
@@ -48,21 +48,21 @@ export default function Footer({ onSwitchTab, onOpenTerminal }) {
             <button
               type="button"
               onClick={() => onSwitchTab('issuer')}
-              className="text-left hover:text-[#00f0ff] transition-colors cursor-pointer"
+              className="text-left hover:text-[#7cff2b] transition-colors cursor-pointer"
             >
               Issuer Portal
             </button>
             <button
               type="button"
               onClick={() => onSwitchTab('issuer')}
-              className="text-left hover:text-[#00f0ff] transition-colors cursor-pointer"
+              className="text-left hover:text-[#7cff2b] transition-colors cursor-pointer"
             >
               Organization DIDs
             </button>
             <button
               type="button"
               onClick={() => onSwitchTab('issuer')}
-              className="text-left hover:text-[#00f0ff] transition-colors cursor-pointer"
+              className="text-left hover:text-[#7cff2b] transition-colors cursor-pointer"
             >
               ERC-721 Proofs
             </button>
@@ -70,28 +70,14 @@ export default function Footer({ onSwitchTab, onOpenTerminal }) {
 
           <div className="flex flex-col gap-2">
             <span className="text-white font-semibold text-[12px]">Developers</span>
-            <button
-              type="button"
-              onClick={() => onSwitchTab('sdk-docs')}
-              className="text-left hover:text-[#00f0ff] transition-colors cursor-pointer"
-            >
-              SDK Docs &amp; Architecture
-            </button>
             <a
-              className="hover:text-[#00f0ff] transition-colors"
+              className="hover:text-[#7cff2b] transition-colors"
               href="https://amoy.polygonscan.com"
               rel="noopener noreferrer"
               target="_blank"
             >
               Polygon Amoy Scan
             </a>
-            <button
-              type="button"
-              onClick={onOpenTerminal}
-              className="text-left hover:text-[#00f0ff] transition-colors cursor-pointer"
-            >
-              SDK Terminal
-            </button>
           </div>
 
           <div className="flex flex-col gap-2">

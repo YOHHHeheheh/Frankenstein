@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #0a0a0c;
+  --color-background: #040704;
   --color-pure-black: #000000;
   --color-on-background: #f8fafc;
-  --color-system-dark: #0a0a0c;
-  --color-primary: #00f0ff;
-  --color-primary-container: #0ea5e9;
-  --color-system-blue: #00f0ff;
-  --color-system-blue-hover: #38bdf8;
-  --font-sans: "SF Pro Display", "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
-  --font-mono: "SF Pro Display", "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  --color-system-dark: #040704;
+  --color-primary: #7cff2b;
+  --color-primary-container: #4ade80;
+  --color-system-blue: #7cff2b;
+  --color-system-blue-hover: #a3ff5c;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
@@ -43,12 +43,6 @@
   select {
     font-family: inherit;
   }
-}
-
-/* Preserve monospace font strictly inside the interactive Terminal */
-.terminal-font,
-.terminal-font *:not(.material-symbols-outlined) {
-  font-family: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
 }
 
 .snap-block {
@@ -131,13 +125,11 @@ dialog[open]::backdrop {
 }
 
 .dark-glass-panel:hover {
-  border-color: rgba(0, 240, 255, 0.5);
-  border-top-color: rgba(56, 189, 248, 0.85);
+  border-color: rgba(124, 255, 43, 0.25);
+  border-top-color: rgba(124, 255, 43, 0.35);
   box-shadow:
     0 24px 70px -15px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 0 rgba(0, 240, 255, 0.22),
-    inset 0 -1px 0 0 rgba(0, 240, 255, 0.08),
-    0 0 32px -8px rgba(0, 240, 255, 0.25);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
 }
 
 .dark-subcard {
@@ -150,20 +142,20 @@ dialog[open]::backdrop {
 }
 
 .dark-subcard:hover {
-  border-color: rgba(0, 240, 255, 0.45);
-  border-top-color: rgba(56, 189, 248, 0.75);
+  border-color: rgba(124, 255, 43, 0.45);
+  border-top-color: rgba(163, 255, 92, 0.75);
   box-shadow:
     0 10px 32px -8px rgba(0, 0, 0, 0.55),
-    0 0 20px -6px rgba(0, 240, 255, 0.2);
+    0 0 20px -6px rgba(124, 255, 43, 0.2);
 }
 
 .neon-glow-cyan {
-  box-shadow: 0 0 24px -4px rgba(0, 240, 255, 0.35);
+  box-shadow: 0 0 24px -4px rgba(124, 255, 43, 0.35);
   transition: box-shadow 0.3s ease, transform 0.2s ease;
 }
 
 .neon-glow-cyan:hover {
-  box-shadow: 0 0 32px -2px rgba(0, 240, 255, 0.5), 0 0 60px -10px rgba(0, 240, 255, 0.2);
+  box-shadow: 0 0 32px -2px rgba(124, 255, 43, 0.5), 0 0 60px -10px rgba(124, 255, 43, 0.2);
   transform: translateY(-1px);
 }
 
@@ -184,9 +176,9 @@ dialog[open]::backdrop {
   inset: 0;
   background: linear-gradient(
     135deg,
-    rgba(0, 240, 255, 0) 0%,
-    rgba(0, 240, 255, 0.06) 50%,
-    rgba(0, 240, 255, 0) 100%
+    rgba(124, 255, 43, 0) 0%,
+    rgba(124, 255, 43, 0.06) 50%,
+    rgba(124, 255, 43, 0) 100%
   );
   opacity: 0;
   transition: opacity 0.4s ease;
@@ -200,10 +192,10 @@ dialog[open]::backdrop {
 
 .glass-card-hover:hover {
   transform: translateY(-3px);
-  border-color: rgba(0, 240, 255, 0.55);
+  border-color: rgba(124, 255, 43, 0.55);
   box-shadow:
     0 16px 48px -12px rgba(0, 0, 0, 0.6),
-    0 0 28px -6px rgba(0, 240, 255, 0.25);
+    0 0 28px -6px rgba(124, 255, 43, 0.25);
 }
 
 .glass-card-hover > * {
@@ -361,9 +353,9 @@ dialog[open]::backdrop {
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(0, 240, 255, 0.15) 25%,
-      rgba(0, 240, 255, 0.3) 50%,
-      rgba(0, 240, 255, 0.15) 75%,
+      rgba(124, 255, 43, 0.15) 25%,
+      rgba(124, 255, 43, 0.3) 50%,
+      rgba(124, 255, 43, 0.15) 75%,
       transparent 100%
     );
     background-size: 200% 100%;

@@ -142,7 +142,7 @@ const EDGE_CASES = [
   },
 ];
 
-export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
+export default function SdkDocs({ onSwitchTab }) {
   const [activeTrack, setActiveTrack] = useState('person1');
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -156,21 +156,13 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
       <section className="snap-block dark-glass-panel shimmer-border relative rounded-[24px] p-6 sm:p-8 flex flex-col gap-6 tab-content-enter">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#00f0ff]/15 text-[#00f0ff] border border-[#00f0ff]/30 uppercase tracking-wider">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#7cff2b]/15 text-[#7cff2b] border border-[#7cff2b]/30 uppercase tracking-wider">
               SDK Docs &amp; Architecture
             </span>
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white/[0.06] text-[#94a3b8] border border-white/10">
               Chain ID: 80002
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onOpenTerminal}
-            className="px-3.5 py-1.5 rounded-full text-[12px] font-mono bg-[#00f0ff]/15 hover:bg-[#00f0ff]/25 text-[#00f0ff] border border-[#00f0ff]/40 transition-all flex items-center gap-1.5 cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-[15px]">terminal</span>
-            Open CLI Terminal
-          </button>
         </div>
 
         <div>
@@ -178,7 +170,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
             How the Core Tech Actually Works
           </h1>
           <p className="text-[15px] sm:text-[16px] text-[#94a3b8] max-w-3xl mt-3 leading-relaxed">
-            The architecture behind Frankstein: zero-storage RAM hashing (<code className="text-white font-mono text-[13px]">SHA-256</code> + <code className="text-white font-mono text-[13px]">pHash</code>), Polygon Amoy smart contracts, FastAPI decision waterfall, local <code className="text-[#00f0ff] font-mono text-[13px]">Ollama + Qwen3-VL</code> forensics, two-tier caching, and CI/CD.
+            The architecture behind Frankstein: zero-storage RAM hashing (<code className="text-white font-mono text-[13px]">SHA-256</code> + <code className="text-white font-mono text-[13px]">pHash</code>), Polygon Amoy smart contracts, FastAPI decision waterfall, local <code className="text-[#7cff2b] font-mono text-[13px]">Ollama + Qwen3-VL</code> forensics, two-tier caching, and CI/CD.
           </p>
         </div>
 
@@ -208,7 +200,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
           <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#00f0ff]/15 text-[#00f0ff] text-[12px] font-mono font-semibold border border-[#00f0ff]/30">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#7cff2b]/15 text-[#7cff2b] text-[12px] font-mono font-semibold border border-[#7cff2b]/30">
               01
             </span>
             <h2 className="text-[20px] sm:text-[22px] font-semibold text-white tracking-tight">
@@ -219,7 +211,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
         </div>
 
         <p className="text-[13px] sm:text-[14px] text-[#cbd5e1] leading-relaxed">
-          When any file enters the backend, it is <strong className="text-white">never saved to disk</strong> — FastAPI reads the raw bytes directly into RAM (<code className="font-mono text-[#00f0ff]">io.BytesIO</code>) and generates two distinct fingerprints:
+          When any file enters the backend, it is <strong className="text-white">never saved to disk</strong> — FastAPI reads the raw bytes directly into RAM (<code className="font-mono text-[#7cff2b]">io.BytesIO</code>) and generates two distinct fingerprints:
         </p>
 
         {/* Comparison Table */}
@@ -239,7 +231,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
                   <td className="p-3.5 font-mono font-semibold text-white whitespace-nowrap">
                     <span
                       className={
-                        row.tone === 'cyan' ? 'text-[#00f0ff]' : 'text-[#34d399]'
+                        row.tone === 'cyan' ? 'text-[#7cff2b]' : 'text-[#34d399]'
                       }
                     >
                       {row.name}
@@ -257,7 +249,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
         {/* Mutation Detection Rules */}
         <div className="flex flex-col gap-3">
           <h3 className="text-[14px] font-semibold text-white flex items-center gap-2">
-            <span className="material-symbols-outlined text-[18px] text-[#00f0ff]">alt_route</span>
+            <span className="material-symbols-outlined text-[18px] text-[#7cff2b]">alt_route</span>
             How Mutation Detection Works (Hamming Distance)
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -308,7 +300,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
             </div>
             <div>
               <span className="text-white font-medium block mb-1">2. One-Way On-Chain Math</span>
-              Polygon Amoy stores only <code className="text-[#00f0ff] font-mono">sha256Hash</code>, <code className="text-[#00f0ff] font-mono">phash</code>, <code className="text-[#00f0ff] font-mono">issuerName</code>, <code className="text-[#00f0ff] font-mono">registeredBy</code>, and <code className="text-[#00f0ff] font-mono">timestamp</code>.
+              Polygon Amoy stores only <code className="text-[#7cff2b] font-mono">sha256Hash</code>, <code className="text-[#7cff2b] font-mono">phash</code>, <code className="text-[#7cff2b] font-mono">issuerName</code>, <code className="text-[#7cff2b] font-mono">registeredBy</code>, and <code className="text-[#7cff2b] font-mono">timestamp</code>.
             </div>
             <div>
               <span className="text-white font-medium block mb-1">3. On-Device Ollama</span>
@@ -325,7 +317,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#00f0ff]/15 text-[#00f0ff] text-[12px] font-mono font-semibold border border-[#00f0ff]/30">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#7cff2b]/15 text-[#7cff2b] text-[12px] font-mono font-semibold border border-[#7cff2b]/30">
               02
             </span>
             <h2 className="text-[20px] sm:text-[22px] font-semibold text-white tracking-tight">
@@ -347,7 +339,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
                 onClick={() => setActiveTrack(track.id)}
                 className={`px-3 py-1 rounded-full text-[11px] font-mono transition-all cursor-pointer ${
                   activeTrack === track.id
-                    ? 'bg-[#00f0ff]/20 text-[#00f0ff] border border-[#00f0ff]/40'
+                    ? 'bg-[#7cff2b]/20 text-[#7cff2b] border border-[#7cff2b]/40'
                     : 'text-[#94a3b8] hover:text-white border border-transparent'
                 }`}
               >
@@ -360,12 +352,12 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
         {TEAM_TRACKS.filter((t) => t.id === activeTrack).map((track) => (
           <div key={track.id} className="tab-content-enter flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#00f0ff]/15 border border-[#00f0ff]/35 flex items-center justify-center text-[#00f0ff]">
+              <div className="w-10 h-10 rounded-xl bg-[#7cff2b]/15 border border-[#7cff2b]/35 flex items-center justify-center text-[#7cff2b]">
                 <span className="material-symbols-outlined text-[22px]">{track.icon}</span>
               </div>
               <div>
                 <h3 className="text-[18px] font-semibold text-white">{track.title}</h3>
-                <p className="text-[12px] font-mono text-[#00f0ff]">{track.subtitle}</p>
+                <p className="text-[12px] font-mono text-[#7cff2b]">{track.subtitle}</p>
               </div>
             </div>
 
@@ -375,7 +367,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
                   key={item.file}
                   className="dark-subcard glass-card-hover p-4 rounded-[18px] flex flex-col gap-2"
                 >
-                  <span className="font-mono text-[12px] font-semibold text-[#00f0ff]">
+                  <span className="font-mono text-[12px] font-semibold text-[#7cff2b]">
                     {item.file}
                   </span>
                   <p className="text-[12.5px] text-[#cbd5e1] leading-relaxed">{item.desc}</p>
@@ -394,7 +386,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
 
             {track.id === 'person2' && (
               <div className="p-4 rounded-[18px] bg-black/55 border border-white/10 flex flex-col gap-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#00f0ff]">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-[#7cff2b]">
                   Decision Waterfall on /verify
                 </span>
                 <ol className="list-decimal list-inside flex flex-col gap-1.5 text-[12px] text-[#cbd5e1]">
@@ -417,7 +409,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
           <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#00f0ff]/15 text-[#00f0ff] text-[12px] font-mono font-semibold border border-[#00f0ff]/30">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#7cff2b]/15 text-[#7cff2b] text-[12px] font-mono font-semibold border border-[#7cff2b]/30">
               03
             </span>
             <h2 className="text-[20px] sm:text-[22px] font-semibold text-white tracking-tight">
@@ -441,7 +433,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
             <tbody className="divide-y divide-white/[0.06]">
               {CACHE_LAYERS.map((row) => (
                 <tr key={row.layer} className="hover:bg-white/[0.03] transition-colors">
-                  <td className="p-3.5 font-mono font-semibold text-[#00f0ff] whitespace-nowrap">
+                  <td className="p-3.5 font-mono font-semibold text-[#7cff2b] whitespace-nowrap">
                     {row.layer}
                   </td>
                   <td className="p-3.5 text-white">{row.location}</td>
@@ -457,7 +449,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="dark-subcard glass-card-hover p-5 rounded-[18px] flex flex-col gap-2">
             <div className="flex items-center gap-2 text-white font-semibold text-[14px]">
-              <span className="material-symbols-outlined text-[18px] text-[#00f0ff]">verified</span>
+              <span className="material-symbols-outlined text-[18px] text-[#7cff2b]">verified</span>
               Continuous Integration (GitHub Actions)
             </div>
             <p className="text-[12.5px] text-[#94a3b8] leading-relaxed">
@@ -483,7 +475,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
           <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#00f0ff]/15 text-[#00f0ff] text-[12px] font-mono font-semibold border border-[#00f0ff]/30">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#7cff2b]/15 text-[#7cff2b] text-[12px] font-mono font-semibold border border-[#7cff2b]/30">
               04
             </span>
             <h2 className="text-[20px] sm:text-[22px] font-semibold text-white tracking-tight">
@@ -493,7 +485,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
           <button
             type="button"
             onClick={() => onSwitchTab('verifier')}
-            className="text-[12px] font-mono text-[#00f0ff] hover:underline cursor-pointer"
+            className="text-[12px] font-mono text-[#7cff2b] hover:underline cursor-pointer"
           >
             Try Live Verifier →
           </button>
@@ -515,7 +507,7 @@ export default function SdkDocs({ onOpenTerminal, onSwitchTab }) {
                 >
                   <span className="text-[13.5px] font-semibold text-white">{item.q}</span>
                   <span
-                    className={`material-symbols-outlined text-[18px] text-[#00f0ff] transition-transform duration-200 ${
+                    className={`material-symbols-outlined text-[18px] text-[#7cff2b] transition-transform duration-200 ${
                       expanded ? 'rotate-180' : ''
                     }`}
                   >

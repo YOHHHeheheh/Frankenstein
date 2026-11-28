@@ -12,6 +12,7 @@ from typing import Any
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 BACKEND_DIR = Path(__file__).resolve().parent
 if str(BACKEND_DIR) not in sys.path:
@@ -27,6 +28,51 @@ from hashing import (
 )
 from integrations import IntegrationGateway
 from schemas import HealthResponse, RegisterResponse, VerifyResponse
+
+# ── Demo seed: pre-register example certificates so verify works out of the box ──
+_EXAMPLES_DIR = BACKEND_DIR.parent / "public" / "examples"
+
+
+def _seed_example_certificates(
+    cache: MediaCache, gateway: IntegrationGateway, settings: Settings
+) -> None:
+    """Pre-register the authentic certificate so the demo showcase works immediately."""
+    seed_file = _EXAMPLES_DIR / "certificate_authentic.png"
+    if not seed_file.is_file():
+        return
+
+    file_bytes = seed_file.read_bytes()
+    sha256 = compute_sha256(file_bytes)
+
+    # Skip if already cached
+    if cache.get_by_sha256(sha256) is not None:
+        return
+
+    fp = fingerprint_bytes(
+        file_bytes, "certificate_authentic.png", "image/png", settings.phash_hash_size
+    )
+    ai_result = gateway.run_ai_check(
+        file_bytes, "certificate_authentic.png", "image/png", fp.sha256, fp.phash
+    )
+    chain_result = gateway.register_on_chain(
+        fp.sha256, fp.phash, "Stanford Registrar (Demo Seed)"
+    )
+
+    record = {
+        "sha256": fp.sha256,
+        "phash": fp.phash,
+        "issuer_name": "Stanford Registrar (Demo Seed)",
+        "media_kind": fp.media_kind,
+        "filename": "certificate_authentic.png",
+        "content_type": "image/png",
+        "size_bytes": fp.size_bytes,
+        "width": fp.width,
+        "height": fp.height,
+        "ai_check": ai_result,
+        "blockchain": chain_result,
+        "registered_at": datetime.now(timezone.utc).isoformat(),
+    }
+    cache.upsert_record(record)
 
 
 def _build_cache_skip_ai(cached_ai: dict[str, Any] | None) -> dict[str, Any]:
@@ -116,6 +162,15 @@ def create_app(
         app.state.cache = active_cache
         app.state.gateway = active_gateway
 
+        # Seed example certificates for demo (skip when test dependencies are injected)
+        if cache is None and gateway is None:
+            try:
+                await run_in_threadpool(
+                    _seed_example_certificates, active_cache, active_gateway, cfg
+                )
+            except Exception:
+                pass  # Non-critical; demo seeding failure should not block startup
+
         yield
 
         if cache is None:
@@ -139,6 +194,15 @@ def create_app(
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.middleware("http")
+    async def add_no_cache_for_html(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path in ("/", "/index.html"):
+            response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Expires"] = "0"
+        return response
 
     @app.get("/health", response_model=HealthResponse, tags=["System"])
     async def health(request: Request) -> HealthResponse:
@@ -199,34 +263,6 @@ def create_app(
                 blockchain=cached.get("blockchain", {}),
                 message="Exact SHA-256 found in MongoDB cache; skipped AI & on-chain tx.",
             )
-        # ── 2.A Temporary verification cache lookup ─────────────────────────
-
-        cached_verdict = await run_in_threadpool(
-            active_cache.get_verification_result,
-            sha256,
-        )
-
-        if cached_verdict is not None:
-            elapsed_ms = round(
-                (time.perf_counter() - started) * 1000.0,
-                2,
-            )
-
-            verdict = dict(cached_verdict["verdict"])
-
-            # Update fields that belong to the current upload.
-            verdict.update(
-                {
-                    "filename": file.filename,
-                    "content_type": file.content_type,
-                    "size_bytes": len(file_bytes),
-                    "processing_time_ms": elapsed_ms,
-                    "cache_hit": True,
-                }
-            )
-            return VerifyResponse(**verdict)
-
-        
         # ── 2. Compute full in-RAM fingerprint (SHA-256 + pHash) ───────────
         fp = await run_in_threadpool(
             fingerprint_bytes,
@@ -557,6 +593,10 @@ def create_app(
             message="No matching SHA-256 or pHash found in cache or on-chain ledger.",
         )
         return await save_verdict(response)
+
+    dist_dir = BACKEND_DIR.parent / "dist"
+    if dist_dir.is_dir():
+        app.mount("/", StaticFiles(directory=str(dist_dir), html=True), name="frontend")
 
     return app
 
