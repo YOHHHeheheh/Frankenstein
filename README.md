@@ -1,4 +1,5 @@
-# Frankenstein Ledger — Backend & Caching (Person 2)
+# Frankenstein Ledger — Provenance and Deepfake registry 
+Backend & Caching (Person 2)
 
 FastAPI backend for **The Frankenstein Ledger – Provenance & Deepfake Registry**, integrated with Person 1's Polygon Amoy smart contract bridge (`blockchain.py`) and ready for Person 3's local AI checker (`ai_check.py`).
 
