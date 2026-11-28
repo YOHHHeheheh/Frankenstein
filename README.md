@@ -51,4 +51,4 @@ FastAPI backend for **The Frankenstein Ledger – Provenance & Deepfake Registry
 
 ## Person 3 (`ai_check.py`) Contract
 
-Drop `ai_check.py` into `backend/` exposing any of `analyze_media`, `check_media`, `run_ai_check`, `verify_media`, `inspect_media`, or `analyze` accepting `(file_bytes, filename=..., content_type=...)` and returning a `dict`. `integrations.py` will automatically bind it on startup.
+Place `ai_check.py` in `backend/` and expose `analyze_file(file_bytes)` as the preferred analysis entry point. `IntegrationGateway` passes the uploaded bytes and preserves `filename` and `content_type` when a function signature accepts them. Legacy modules exposing `analyze_media`, `check_media`, `run_ai_check`, `verify_media`, `inspect_media`, or `analyze` remain supported. Dictionary results are passed through with gateway mode/cache metadata added; if the module cannot be loaded, the configured fallback stub is used.

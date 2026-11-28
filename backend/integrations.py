@@ -177,11 +177,12 @@ class IntegrationGateway:
                 "ocr_text": "",
                 "metadata": {},
                 "flags": ["ai_check_module_not_installed"],
-                "message": "Person 3's ai_check.py not found yet; fallback stub used.",
+                "message": "Person 3's AI module is unavailable; fallback stub used.",
             }
 
         fn = None
         for candidate_name in (
+            "analyze_file",
             "analyze_media",
             "check_media",
             "run_ai_check",
@@ -197,7 +198,8 @@ class IntegrationGateway:
         if fn is None:
             raise RuntimeError(
                 "ai_check.py does not expose a supported entrypoint "
-                "(expected analyze_media / check_media / run_ai_check)."
+                "(expected analyze_file, analyze_media, check_media, run_ai_check, "
+                "verify_media, inspect_media, or analyze)."
             )
 
         available_kwargs = {

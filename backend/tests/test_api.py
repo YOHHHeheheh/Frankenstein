@@ -18,6 +18,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from cache import MediaCache
 from config import Settings
+import integrations
 from integrations import IntegrationGateway
 from main import create_app
 
@@ -165,6 +166,82 @@ def _build_test_client():
         gateway=gateway,
     )
     return TestClient(app), cache, fake_chain, fake_ai
+
+
+def test_gateway_invokes_analyze_file_and_preserves_dictionary_result() -> None:
+    uploaded = b"uploaded-image-bytes"
+    expected = {"status": "complete", "risk_score": 15, "findings": ["metadata cue"]}
+
+    class FakeAI:
+        received_bytes = None
+
+        def analyze_file(self, file_bytes: bytes) -> dict:
+            self.received_bytes = file_bytes
+            return dict(expected)
+
+    fake_ai = FakeAI()
+    gateway = IntegrationGateway(
+        enable_fallback=False,
+        blockchain_module=object(),
+        ai_module=fake_ai,
+    )
+
+    result = gateway.run_ai_check(uploaded, "sample.png", "image/png")
+
+    assert fake_ai.received_bytes is uploaded
+    returned_report = {
+        key: value
+        for key, value in result.items()
+        if key not in {"mode", "skipped_via_cache"}
+    }
+    assert returned_report == expected
+    assert result["mode"] == "live"
+    assert result["skipped_via_cache"] is False
+
+
+def test_gateway_preserves_optional_filename_and_content_type() -> None:
+    class FakeAI:
+        received = None
+
+        def analyze_file(
+            self,
+            file_bytes: bytes,
+            filename: str | None = None,
+            content_type: str | None = None,
+        ) -> dict:
+            self.received = (file_bytes, filename, content_type)
+            return {"status": "complete"}
+
+    fake_ai = FakeAI()
+    gateway = IntegrationGateway(
+        enable_fallback=False,
+        blockchain_module=object(),
+        ai_module=fake_ai,
+    )
+    uploaded = b"image-bytes"
+
+    gateway.run_ai_check(uploaded, "portrait.jpeg", "image/jpeg")
+
+    assert fake_ai.received == (uploaded, "portrait.jpeg", "image/jpeg")
+
+
+def test_gateway_uses_unavailable_ai_fallback(monkeypatch) -> None:
+    import_module = integrations.importlib.import_module
+
+    def import_without_ai(module_name: str):
+        if module_name == "ai_check":
+            raise ModuleNotFoundError("mocked missing AI module")
+        return import_module(module_name)
+
+    monkeypatch.setattr(integrations.importlib, "import_module", import_without_ai)
+    gateway = IntegrationGateway(enable_fallback=True, blockchain_module=object())
+
+    result = gateway.run_ai_check(b"image-bytes")
+
+    assert gateway.ai_loaded is False
+    assert result["mode"] == "fallback_stub"
+    assert result["verdict"] == "UNAVAILABLE"
+    assert "ai_check_module_not_installed" in result["flags"]
 
 
 def test_health_and_sha256_index() -> None:
