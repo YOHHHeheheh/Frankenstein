@@ -1,20 +1,30 @@
-# ── Secrets ───────────────────────────────────────────
+# ── Secrets & Environment ─────────────────────────────
 .env
 *.env
 backend/backend/.env
+.env.*
+!.env.example
+
+# ── Dependencies ──────────────────────────────────────
+node_modules/
 
 # ── Python ───────────────────────────────────────────
 __pycache__/
 *.py[cod]
 *.egg-info/
-dist/
 build/
 .venv/
 venv/
 
-# ── OS / IDE ─────────────────────────────────────────
+# ── Build output & Logs ──────────────────────────────
+dist/
+dist-ssr/
+*.log
+npm-debug.log*
+
+# ── OS / Editor ──────────────────────────────────────
 .DS_Store
 Thumbs.db
-.vscode/
 .idea/
-
+.vscode/*
+!.vscode/extensions.json

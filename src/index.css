@@ -1,0 +1,403 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #0a0a0c;
+  --color-pure-black: #000000;
+  --color-on-background: #f8fafc;
+  --color-system-dark: #0a0a0c;
+  --color-primary: #00f0ff;
+  --color-primary-container: #0ea5e9;
+  --color-system-blue: #00f0ff;
+  --color-system-blue-hover: #38bdf8;
+  --font-sans: "SF Pro Display", "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  --font-mono: "SF Pro Display", "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  html {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 80px;
+  }
+
+  body {
+    overscroll-behavior: none;
+    font-family: "SF Pro Display", "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+    letter-spacing: -0.012em;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre,
+  input,
+  textarea,
+  button,
+  select {
+    font-family: inherit;
+  }
+}
+
+/* Preserve monospace font strictly inside the interactive Terminal */
+.terminal-font,
+.terminal-font *:not(.material-symbols-outlined) {
+  font-family: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+.snap-block {
+  scroll-snap-align: start;
+  scroll-margin-top: 80px;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(2, 4, 10, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ── Dialog open/close animation via @starting-style ── */
+dialog[open] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              display 0.3s,
+              overlay 0.3s;
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: scale(0.95) translateY(16px);
+  }
+}
+
+dialog[open]::backdrop {
+  opacity: 1;
+  transition: opacity 0.3s ease, display 0.3s, overlay 0.3s;
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.apple-gradient-text {
+  background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 55%, #64748b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.apple-blue-link:hover .apple-chevron {
+  transform: translateX(3px);
+}
+
+.apple-chevron {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Enhanced Glassmorphism ── */
+.dark-glass-panel {
+  background: rgba(18, 18, 24, 0.55);
+  backdrop-filter: blur(32px) saturate(1.4);
+  -webkit-backdrop-filter: blur(32px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 20px 60px -15px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 0.28s ease, box-shadow 0.32s ease;
+}
+
+.dark-glass-panel:hover {
+  border-color: rgba(0, 240, 255, 0.5);
+  border-top-color: rgba(56, 189, 248, 0.85);
+  box-shadow:
+    0 24px 70px -15px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 0 rgba(0, 240, 255, 0.22),
+    inset 0 -1px 0 0 rgba(0, 240, 255, 0.08),
+    0 0 32px -8px rgba(0, 240, 255, 0.25);
+}
+
+.dark-subcard {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  transition: border-color 0.25s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.dark-subcard:hover {
+  border-color: rgba(0, 240, 255, 0.45);
+  border-top-color: rgba(56, 189, 248, 0.75);
+  box-shadow:
+    0 10px 32px -8px rgba(0, 0, 0, 0.55),
+    0 0 20px -6px rgba(0, 240, 255, 0.2);
+}
+
+.neon-glow-cyan {
+  box-shadow: 0 0 24px -4px rgba(0, 240, 255, 0.35);
+  transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+
+.neon-glow-cyan:hover {
+  box-shadow: 0 0 32px -2px rgba(0, 240, 255, 0.5), 0 0 60px -10px rgba(0, 240, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.neon-glow-emerald {
+  box-shadow: 0 0 20px -4px rgba(16, 185, 129, 0.35);
+}
+
+/* ── Animated gradient border shimmer for feature cards ── */
+.glass-card-hover {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card-hover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 240, 255, 0) 0%,
+    rgba(0, 240, 255, 0.06) 50%,
+    rgba(0, 240, 255, 0) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glass-card-hover:hover::before {
+  opacity: 1;
+}
+
+.glass-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(0, 240, 255, 0.55);
+  box-shadow:
+    0 16px 48px -12px rgba(0, 0, 0, 0.6),
+    0 0 28px -6px rgba(0, 240, 255, 0.25);
+}
+
+.glass-card-hover > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Scroll-driven reveal animations (Baseline Oct 2026) ── */
+@media (prefers-reduced-motion: no-preference) {
+  /* Native CSS scroll-driven animation with @supports gate */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes reveal-up {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+    }
+
+    @keyframes reveal-scale {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+    }
+
+    .scroll-reveal {
+      animation: reveal-up auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    .scroll-reveal-scale {
+      animation: reveal-scale auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+
+  /* Fallback: class-based IntersectionObserver reveal for browsers without scroll-driven animations */
+  @supports not ((animation-timeline: view()) and (animation-range: entry)) {
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal-on-scroll.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Staggered children delay */
+    .reveal-on-scroll.stagger-1 { transition-delay: 0.08s; }
+    .reveal-on-scroll.stagger-2 { transition-delay: 0.16s; }
+    .reveal-on-scroll.stagger-3 { transition-delay: 0.24s; }
+    .reveal-on-scroll.stagger-4 { transition-delay: 0.32s; }
+  }
+
+  /* Scroll progress bar */
+  @supports (animation-timeline: scroll()) {
+    @keyframes scroll-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .scroll-progress-bar {
+      transform-origin: left center;
+      animation: scroll-progress auto linear;
+      animation-timeline: scroll();
+    }
+  }
+
+  /* Hero fade-in on initial load */
+  @keyframes hero-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hero-animate {
+    animation: hero-fade-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .hero-animate-delay-1 {
+    animation: hero-fade-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  }
+
+  .hero-animate-delay-2 {
+    animation: hero-fade-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+  }
+
+  /* Floating ambient glow animation */
+  @keyframes float-drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -20px) scale(1.05); }
+    66% { transform: translate(-20px, 15px) scale(0.97); }
+  }
+
+  .ambient-float {
+    animation: float-drift 20s ease-in-out infinite;
+  }
+
+  .ambient-float-delay {
+    animation: float-drift 25s ease-in-out 5s infinite;
+  }
+
+  .ambient-float-delay-2 {
+    animation: float-drift 22s ease-in-out 10s infinite;
+  }
+
+  /* Pulse glow for status indicators */
+  @keyframes glow-pulse {
+    0%, 100% { box-shadow: 0 0 8px currentColor; }
+    50% { box-shadow: 0 0 16px currentColor, 0 0 24px currentColor; }
+  }
+
+  .glow-pulse {
+    animation: glow-pulse 2.5s ease-in-out infinite;
+  }
+
+  /* Tab switch content transition */
+  @keyframes tab-enter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .tab-content-enter {
+    animation: tab-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Shimmer effect for glass borders */
+  @keyframes border-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .shimmer-border::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 240, 255, 0.15) 25%,
+      rgba(0, 240, 255, 0.3) 50%,
+      rgba(0, 240, 255, 0.15) 75%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: border-shimmer 4s linear infinite;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .shimmer-border:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ── Smooth number counter transition ── */
+.tabular-transition {
+  transition: color 0.3s ease;
+}
+
+/* ── Navbar glass enhancement ── */
+.navbar-glass {
+  background: rgba(10, 10, 12, 0.72);
+  backdrop-filter: blur(32px) saturate(1.5);
+  -webkit-backdrop-filter: blur(32px) saturate(1.5);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.navbar-glass.scrolled {
+  background: rgba(10, 10, 12, 0.88);
+  box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.6);
+}
