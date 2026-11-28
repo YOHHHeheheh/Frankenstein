@@ -4,6 +4,11 @@ Exercises: health_check ➜ register_hash ➜ verify_hash ➜ duplicate guard �
 """
 
 import uuid
+import os
+import pytest
+
+if not os.getenv("CONTRACT_ADDRESS"):
+    pytest.skip("Chain config not set, skipping chain tests", allow_module_level=True)
 from blockchain import (
     get_all_registered_records,
     health_check,
