@@ -1,0 +1,146 @@
+[
+    {
+        "anonymous": false,
+        "inputs": [
+            {
+                "indexed": false,
+                "internalType": "string",
+                "name": "sha256Hash",
+                "type": "string"
+            },
+            {
+                "indexed": false,
+                "internalType": "string",
+                "name": "phash",
+                "type": "string"
+            },
+            {
+                "indexed": false,
+                "internalType": "string",
+                "name": "issuerName",
+                "type": "string"
+            },
+            {
+                "indexed": true,
+                "internalType": "address",
+                "name": "registeredBy",
+                "type": "address"
+            },
+            {
+                "indexed": false,
+                "internalType": "uint256",
+                "name": "timestamp",
+                "type": "uint256"
+            }
+        ],
+        "name": "MediaRegistered",
+        "type": "event"
+    },
+    {
+        "inputs": [],
+        "name": "getAllRecords",
+        "outputs": [
+            {
+                "components": [
+                    {
+                        "internalType": "string",
+                        "name": "sha256Hash",
+                        "type": "string"
+                    },
+                    {
+                        "internalType": "string",
+                        "name": "phash",
+                        "type": "string"
+                    },
+                    {
+                        "internalType": "string",
+                        "name": "issuerName",
+                        "type": "string"
+                    },
+                    {
+                        "internalType": "address",
+                        "name": "registeredBy",
+                        "type": "address"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "timestamp",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "bool",
+                        "name": "exists",
+                        "type": "bool"
+                    }
+                ],
+                "internalType": "struct FrankensteinRegistry.MediaRecord[]",
+                "name": "",
+                "type": "tuple[]"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "string",
+                "name": "_sha256Hash",
+                "type": "string"
+            },
+            {
+                "internalType": "string",
+                "name": "_phash",
+                "type": "string"
+            },
+            {
+                "internalType": "string",
+                "name": "_issuerName",
+                "type": "string"
+            }
+        ],
+        "name": "registerMedia",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "string",
+                "name": "_sha256Hash",
+                "type": "string"
+            }
+        ],
+        "name": "verifyBySha256",
+        "outputs": [
+            {
+                "internalType": "bool",
+                "name": "exists",
+                "type": "bool"
+            },
+            {
+                "internalType": "string",
+                "name": "phash",
+                "type": "string"
+            },
+            {
+                "internalType": "string",
+                "name": "issuerName",
+                "type": "string"
+            },
+            {
+                "internalType": "address",
+                "name": "registeredBy",
+                "type": "address"
+            },
+            {
+                "internalType": "uint256",
+                "name": "timestamp",
+                "type": "uint256"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    }
+]
