@@ -1,4 +1,4 @@
-# Frankenstein Ledger: Backend & Caching
+# Frankenstein Ledger: Provenance & Deepfake Registry
 
 A FastAPI backend for **The Frankenstein Ledger, a Provenance & Deepfake Registry**. It registers media files on a blockchain for provenance, detects exact and modified copies, and caches results in MongoDB so repeat uploads are fast.
 
